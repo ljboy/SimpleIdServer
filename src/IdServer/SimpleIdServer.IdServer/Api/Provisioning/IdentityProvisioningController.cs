@@ -333,8 +333,8 @@ namespace SimpleIdServer.IdServer.Api.Provisioning
             TestConnectionRecordsResult Build(IdentityProvisioningDefinition definition, List<IdentityProvisioningExtractionResult> values, IdentityProvisioningMappingUsage usage)
             {
                 var columns = new List<string> { "Id", "Version" };
-                columns.AddRange(definition.MappingRules.Where(r => r.Usage == usage).Select(r =>
-                {
+                
+                columns.AddRange(definition.MappingRules.Where(r => r.Usage == usage).Select(r =>                {
                     if (r.MapperType == MappingRuleTypes.USERATTRIBUTE) return r.TargetUserAttribute;
                     if (r.MapperType == MappingRuleTypes.USERPROPERTY) return r.TargetUserProperty;
                     return "Subject";

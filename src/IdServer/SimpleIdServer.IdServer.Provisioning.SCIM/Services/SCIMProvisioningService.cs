@@ -6,15 +6,18 @@ using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.Scim.Client;
 using SimpleIdServer.Scim.Client.DTOs;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
 namespace SimpleIdServer.IdServer.Provisioning.SCIM.Services;
 
 public class SCIMProvisioningService : BaseProvisioningService<SCIMRepresentationsExtractionJobOptions>
 {
-    public SCIMProvisioningService(IConfiguration configuration) : base(configuration)
+    public SCIMProvisioningService(IConfiguration configuration, ILogger<SCIMProvisioningService> logger) : base(configuration)
     {
+        _logger = logger;
     }
 
+    private ILogger<SCIMProvisioningService> _logger;
     public override string Name => NAME;
 
     public static string NAME = "SCIM";
@@ -71,11 +74,16 @@ public class SCIMProvisioningService : BaseProvisioningService<SCIMRepresentatio
         {
             var user = ExtractUser(resource, definition);
             result.Users.Add(user);
-            var jsonDoc = JsonDocument.Parse(resource.AdditionalData.ToJsonString());
+            
+            var json = resource.AdditionalData?.ToJsonString() ?? "{}";
+            var jsonDoc = JsonDocument.Parse(json);
+            
             var memberIdsElt = jsonDoc.SelectTokens("$.groups[*].value");
             if (memberIdsElt == null || !memberIdsElt.Any()) continue;
+            
             var groupIds = memberIdsElt.Select(e => e.GetString()).ToList();
             user.GroupIds = groupIds;
+            
             result.Groups.AddRange(await ExtractGroups(groupIds, client, options, definition, cancellationToken));
         }
 
@@ -98,10 +106,19 @@ public class SCIMProvisioningService : BaseProvisioningService<SCIMRepresentatio
     private ExtractedUser ExtractUser(RepresentationResult resource, IdentityProvisioningDefinition definition)
     {
         var values = ExtractRepresentation(resource, definition, IdentityProvisioningMappingUsage.USER);
+        
+        var version = resource.Meta?.Version;
+        if (string.IsNullOrWhiteSpace(version))
+        {
+            _logger.LogError("SCIM representation missing meta.version. id={Id} meta={Meta}",
+                resource.Id, JsonSerializer.Serialize(resource.Meta));
+            version = "1";
+        }
+        
         return new ExtractedUser
         {
             Id = resource.Id,
-            Version = resource.Meta.Version.ToString(),
+            Version = version,
             Values = values
         };
     }
@@ -112,17 +129,29 @@ public class SCIMProvisioningService : BaseProvisioningService<SCIMRepresentatio
         return new ExtractedGroup
         {
             Id = resource.Id,
-            Version = resource.Meta.Version.ToString(),
+            Version = resource.Meta?.Version ?? string.Empty,
             Values = values
         };
     }
 
     private List<string> ExtractRepresentation(RepresentationResult resource, IdentityProvisioningDefinition definition, IdentityProvisioningMappingUsage usage)
     {
-        var jsonDoc = JsonDocument.Parse(resource.AdditionalData.ToJsonString());
+        var json = resource.AdditionalData?.ToJsonString() ?? "{}";
+        var jsonDoc = JsonDocument.Parse(json);
+
         var values = new List<string>();
         var invalidMappingRules = new List<string>();
-        foreach (var mappingRule in definition.MappingRules.Where(r => r.Usage == usage))
+        
+        var rules = definition.MappingRules?
+                        .Where(r => r.Usage == usage)
+                    ?? Enumerable.Empty<IdentityProvisioningMappingRule>();
+
+        if (!rules.Any())
+        {
+            _logger.LogError($"no mapping rule found for {usage} in {definition.Name} for representation {resource.Id}.");
+        }
+        
+        foreach (var mappingRule in rules)
         {
             var tokens = jsonDoc.SelectTokens(mappingRule.From);
             if (tokens.Count() == 0)

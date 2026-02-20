@@ -72,7 +72,7 @@ public class RegisterController : BaseRegisterController<PwdRegisterViewModel>
 
         var result = await BuildViewModel(userRegistrationProgress, viewModel, prefix, cancellationToken);
         result.SetInput(viewModel);
-        return View(result);
+        return View(result as SidWorkflowViewModel);
     }
 
     [HttpPost]
@@ -105,7 +105,7 @@ public class RegisterController : BaseRegisterController<PwdRegisterViewModel>
         {
             result.SetInput(viewModel);
             result.SetErrorMessages(errors);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         // 4. Validate the password.
@@ -114,7 +114,7 @@ public class RegisterController : BaseRegisterController<PwdRegisterViewModel>
         {
             result.SetInput(viewModel);
             result.SetErrorMessages(validationResult.Select(v => v.code).ToList());
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         if (!isAuthenticated) return await CreateUser();
@@ -128,7 +128,7 @@ public class RegisterController : BaseRegisterController<PwdRegisterViewModel>
             {
                 result.SetInput(viewModel);
                 result.SetErrorMessage(RegisterFormErrorMessages.UserWithSameLoginAlreadyExists);
-                return View(result);
+                return View(result as SidWorkflowViewModel);
             }
 
             return await base.CreateUser(result, userRegistrationProgress, viewModel, prefix, Constants.AreaPwd, viewModel.ReturnUrl);

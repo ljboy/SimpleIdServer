@@ -58,6 +58,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IAddRepresentationCommandHandler, AddRepresentationCommandHandler>();
         services.AddTransient<IDeleteRepresentationCommandHandler, DeleteRepresentationCommandHandler>();
         services.AddTransient<IReplaceRepresentationCommandHandler, ReplaceRepresentationCommandHandler>();
+        services.AddTransient<IReplaceGroupRepresentationCommandHandler, ReplaceGroupRepresentationCommandHandler>();
         services.AddTransient<IPatchRepresentationCommandHandler, PatchRepresentationCommandHandler>();
         services.AddTransient<IRepresentationHelper, RepresentationHelper>();
         return services;

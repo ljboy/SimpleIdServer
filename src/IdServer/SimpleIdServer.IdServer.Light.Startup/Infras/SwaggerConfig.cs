@@ -33,7 +33,7 @@ public static class SwaggerConfig
             IdServer.Config.DefaultScopes.Realms,
             IdServer.Config.DefaultScopes.Groups
         };
-        webApplicationBuilder.AddSidIdentityServer(o =>
+        webApplicationBuilder.AddSidIdentityServer(null, o =>
         {
             o.Authority = "https://localhost:5001";
         })
@@ -73,7 +73,7 @@ public static class SwaggerConfig
             IdServer.Config.DefaultScopes.Realms,
             IdServer.Config.DefaultScopes.Groups
         };
-        webApplicationBuilder.AddSidIdentityServer(o =>
+        webApplicationBuilder.AddSidIdentityServer(null, o =>
         {
             o.Authority = "https://localhost:5001";
         })

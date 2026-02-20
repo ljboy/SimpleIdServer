@@ -3,6 +3,7 @@
 		<TargetFramework>net8.0</TargetFramework>
 		<OutputType>Exe</OutputType>
 		<ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 	</PropertyGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\..\..\formbuilder\FormBuilder.MySQLMigrations\SidFormBuilder.MySQLMigrations.csproj" />
@@ -42,6 +43,8 @@
 	  <PackageReference Include="Hangfire.PostgreSql" Version="1.20.10" />
 	  <PackageReference Include="Hangfire.SQLite" Version="1.4.2" />
 	  <PackageReference Include="Hangfire.MySqlStorage" Version="2.0.3" />
+	  <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.22" />
+	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.10" />
 	  <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.6" />
       <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="8.0.10" />
 	  <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="8.0.10" />
@@ -302,5 +305,10 @@
 	<ItemGroup>
 	  <Folder Include="Areas\resetTmpPwd\" />
 	  <Folder Include="Areas\vp\" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Content Include="..\..\..\.dockerignore">
+	    <Link>.dockerignore</Link>
+	  </Content>
 	</ItemGroup>
 </Project>

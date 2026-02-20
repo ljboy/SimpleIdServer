@@ -19,13 +19,15 @@ public interface IUserTransformer
 
 public class UserTransformer : IUserTransformer
 {
+
     private static List<string> claimsToInclude = new List<string>
     {
         DefaultUserClaims.Picture
     };
-
+    
     public User Transform(Domains.Realm realm, ClaimsPrincipal principal, AuthenticationSchemeProvider idProvider)
     {
+        
         var sub = ResolveSubject(idProvider, principal);
         var user = new User
         {
@@ -104,17 +106,30 @@ public class UserTransformer : IUserTransformer
         return result;
     }
 
-    public static string ResolveSubject(AuthenticationSchemeProvider provider, ClaimsPrincipal principal)
+    public static string ResolveSubject(AuthenticationSchemeProvider provider, ClaimsPrincipal principal, bool useEmailForAuthentication = false)
     {
-        var sub = GetClaim(principal, JwtRegisteredClaimNames.Sub) ?? GetClaim(principal, ClaimTypes.NameIdentifier);
+        //!!!!!! user mismatch based on sub received, should check opts and pair email insteal if useemailforauthentication 
+        var sub = GetClaim(principal,
+                      useEmailForAuthentication
+                          ? JwtRegisteredClaimNames.Email
+                          : JwtRegisteredClaimNames.Sub) ??
+                  GetClaim(principal,
+                      ClaimTypes.Email);
+    
         if (string.IsNullOrWhiteSpace(sub))
         {
             var subMapper = provider.Mappers.SingleOrDefault(m => m.MapperType == MappingRuleTypes.SUBJECT);
-            if (subMapper == null) return null;
+            if (subMapper == null)
+            {
+                return null;
+            }
             sub = GetClaim(principal, subMapper.SourceClaimName);
-            if(string.IsNullOrWhiteSpace(sub)) return null;
+            if (string.IsNullOrWhiteSpace(sub)) 
+            {
+                return null;
+            }
         }
-
+    
         return sub;
     }
 
@@ -123,6 +138,7 @@ public class UserTransformer : IUserTransformer
         var claim = principal.Claims.FirstOrDefault(c => c.Type == claimType);
         if (claim == null || string.IsNullOrWhiteSpace(claim.Value))
             return null;
+        
         return claim.Value;
     }
 }

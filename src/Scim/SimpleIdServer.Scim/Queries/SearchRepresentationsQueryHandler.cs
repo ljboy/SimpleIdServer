@@ -35,13 +35,18 @@ namespace SimpleIdServer.Scim.Queries
         public virtual async Task<GenericResult<SearchSCIMRepresentationsResponse>> Handle(string realm, SearchSCIMResourceParameter searchRequest, string resourceType, CancellationToken cancellationToken)
         {
             if (searchRequest == null) throw new SCIMBadSyntaxException(Global.HttpPostNotWellFormatted);
-            if (string.Empty == searchRequest.Filter) throw new SCIMBadSyntaxException(Global.FilterIsNotEmpty);
+            
+            var hasFilter = !string.IsNullOrWhiteSpace(searchRequest.Filter);
+            
             if (searchRequest.Count > _options.MaxResults || searchRequest.Count == null) searchRequest.Count = _options.MaxResults;
             var schema = await _scimSchemaQueryRepository.FindRootSCIMSchemaByResourceType(resourceType);
             if (schema == null) throw new SCIMNotFoundException();
             var schemaIds = new List<string> { schema.Id };
             schemaIds.AddRange(schema.SchemaExtensions.Select(s => s.Schema));
             var schemas = (await _scimSchemaQueryRepository.FindSCIMSchemaByIdentifiers(schemaIds)).ToList();
+            
+            var filterExpr = hasFilter ? SCIMFilterParser.Parse(searchRequest.Filter, schemas) : null;
+
             var sortByFilter = SCIMFilterParser.Parse(searchRequest.SortBy, schemas);
             if (searchRequest.StartIndex <= 0)
             {
@@ -65,7 +70,7 @@ namespace SimpleIdServer.Scim.Queries
                 searchRequest.Count.Value, 
                 sortByFilter, 
                 searchRequest.SortOrder, 
-                SCIMFilterParser.Parse(searchRequest.Filter, schemas), 
+                filterExpr, 
                 includedAttributes, 
                 excludedAttributes), cancellationToken);
             var representations = result.Content.ToList();

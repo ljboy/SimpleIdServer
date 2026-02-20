@@ -1,21 +1,20 @@
-﻿/*
-using Microsoft.EntityFrameworkCore;
+/*using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using SimpleIdServer.IdServer.Store.EF;
 
-namespace SimpleIdServer.IdServer.PostgreMigrations;
+namespace SimpleIdServer.IdServer.Startup;
 public class DbContextFactory : IDesignTimeDbContextFactory<StoreDbContext>
 {
     public StoreDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<StoreDbContext>();
-        var connectionString = "server=localhost;port=3306;database=idserver;user=admin;password=tJWBx3ccNJ6dyp1wxoA99qqQ";
-        optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o =>
+        //mssql specific
+        var connectionString = "Data Source=localhost;Initial Catalog=IdServer;User Id=sa;Password=mysecretpassword;TrustServerCertificate=True";
+        optionsBuilder.UseSqlServer(connectionString, o =>
         {
-            o.MigrationsAssembly("SimpleIdServer.IdServer.MySQLMigrations");
+            o.MigrationsAssembly("SimpleIdServer.IdServer.SqlServerMigrations");
             o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
         });
         return new StoreDbContext(optionsBuilder.Options);
     }
-}
-*/
+}*/

@@ -99,7 +99,13 @@ namespace SimpleIdServer.Scim.Api
         [Authorize("QueryScimResource")]
         public virtual Task<IActionResult> GetAll([FromRoute] string prefix, [FromQuery] SearchSCIMResourceParameter searchRequest, CancellationToken cancellationToken)
         {
-            if (Request.Query != null && Request.Query.TryGetValue(SCIMConstants.StandardSCIMSearchAttributes.Filter, out StringValues str) && string.IsNullOrWhiteSpace(searchRequest.Filter)) searchRequest.Filter = string.Empty;
+            if (Request.Query != null
+                && Request.Query.TryGetValue(SCIMConstants.StandardSCIMSearchAttributes.Filter, out _)
+                && string.IsNullOrWhiteSpace(searchRequest.Filter))
+            {
+                searchRequest.Filter = null;
+            }
+            
             return InternalSearch(prefix, searchRequest, cancellationToken);
         }
 

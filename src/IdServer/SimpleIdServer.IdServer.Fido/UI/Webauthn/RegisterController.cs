@@ -74,7 +74,7 @@ public class RegisterController : BaseRegisterController<RegisterWebauthnViewMod
         };
         var result = await BuildViewModel(userRegistrationProgress, vm, prefix, cancellationToken);
         result.SetInput(vm);
-        return View(result);
+        return View(result as SidWorkflowViewModel);
     }
 
     protected override WorkflowRecord BuildNewUpdateCredentialWorkflow()

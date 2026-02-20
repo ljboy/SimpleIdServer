@@ -17,6 +17,7 @@ using SimpleIdServer.IdServer.Jwt;
 using SimpleIdServer.IdServer.Options;
 using SimpleIdServer.IdServer.Stores;
 using SimpleIdServer.IdServer.UI;
+using SimpleIdServer.IdServer.UI.ViewModels;
 using SimpleIdServer.IdServer.VerifiablePresentation.UI.ViewModels;
 
 namespace SimpleIdServer.IdServer.VerifiablePresentation.UI;
@@ -71,7 +72,7 @@ public class RegisterController : BaseRegisterController<VerifiablePresentationR
         };
         var result = await BuildViewModel(userRegistrationProgress, viewModel, prefix, cancellationToken);
         result.SetInput(viewModel);
-        return View(result);
+        return View(result as SidWorkflowViewModel);
     }
 
     protected override void EnrichUser(User user, VerifiablePresentationRegisterViewModel viewModel) { }

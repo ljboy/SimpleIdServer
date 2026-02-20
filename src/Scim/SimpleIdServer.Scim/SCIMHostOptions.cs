@@ -89,5 +89,16 @@ namespace SimpleIdServer.Scim
         /// Enable or disable realm.
         /// </summary>
         internal bool EnableRealm { get; set; } = false;
+        
+        public GroupPutMembersMode GroupPutMembersMode { get; set; } = GroupPutMembersMode.Merge;
+
+        public bool IdempotentGroupMemberDelete { get; set; } = true;
+
+    }
+    
+    public enum GroupPutMembersMode
+    {
+        Replace, 
+        Merge    
     }
 }

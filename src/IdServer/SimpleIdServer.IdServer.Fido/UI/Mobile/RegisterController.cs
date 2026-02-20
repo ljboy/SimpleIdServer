@@ -83,7 +83,7 @@ namespace SimpleIdServer.IdServer.Fido.UI.Mobile
             };
             var result = await BuildViewModel(userRegistrationProgress, viewModel, prefix,  cancellationToken);
             result.SetInput(viewModel);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         protected override void EnrichUser(User user, RegisterMobileViewModel viewModel)

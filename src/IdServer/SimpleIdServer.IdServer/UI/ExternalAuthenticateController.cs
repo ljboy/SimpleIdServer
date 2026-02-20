@@ -34,6 +34,7 @@ public class ExternalAuthenticateController : BaseAuthenticateController
     private readonly IAuthenticationSchemeProviderRepository _authenticationSchemeProviderRepository;
     private readonly IAuthenticationHelper _authenticationHelper;
     private readonly IRealmRepository _realmRepository;
+    private readonly IdServerHostOptions _options;
 
     public ExternalAuthenticateController(
         IOptions<IdServerHostOptions> options,
@@ -66,6 +67,7 @@ public class ExternalAuthenticateController : BaseAuthenticateController
         _authenticationSchemeProviderRepository = authenticationSchemeProviderRepository;
         _authenticationHelper = authenticationHelper;
         _realmRepository = realmRepository;
+        _options = options.Value;
     }
 
     [HttpGet]
@@ -149,21 +151,20 @@ public class ExternalAuthenticateController : BaseAuthenticateController
         {
             throw new OAuthException(ErrorCodes.INVALID_REQUEST, string.Format(Global.UnsupportedSchemeProvider, scheme));
         }
-
-
-        var sub = UserTransformer.ResolveSubject(idProvider, principal);
+        
+        var sub = UserTransformer.ResolveSubject(idProvider, principal, _options.IsEmailUsedDuringAuthentication);
         if (string.IsNullOrWhiteSpace(sub))
         {
             _logger.LogError("There is not valid subject");
             throw new OAuthException(ErrorCodes.INVALID_REQUEST, Global.BadExternalAuthenticationUser);
         }
-
+    
         var user = await UserRepository.GetByExternalAuthProvider(scheme, sub, realm, cancellationToken);
         if (user == null)
         {
             using (var transaction = TransactionBuilder.Build())
             {
-                _logger.LogInformation($"Start to provision the user '{sub}'");
+                _logger.LogInformation($"Start to provision the user '{sub}'", sub);
                 var existingUser = await _authenticationHelper.GetUserByLogin(sub, realm, cancellationToken);
                 if (existingUser != null)
                 {
@@ -182,7 +183,7 @@ public class ExternalAuthenticateController : BaseAuthenticateController
                 }
 
                 await transaction.Commit(cancellationToken);
-                _logger.LogInformation($"Finish to provision the user '{sub}'");
+                _logger.LogInformation($"Finish to provision the user '{sub}'", sub);
             }
         }
 

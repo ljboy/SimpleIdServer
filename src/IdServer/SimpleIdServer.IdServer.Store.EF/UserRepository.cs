@@ -12,7 +12,7 @@ namespace SimpleIdServer.IdServer.Store.EF;
 public class UserRepository : IUserRepository
 {
     private readonly StoreDbContext _dbContext;
-
+    
     public UserRepository(StoreDbContext dbContext)
     {
         _dbContext = dbContext;
@@ -46,6 +46,7 @@ public class UserRepository : IUserRepository
     {
         var result = await GetUsers()
                     .FirstOrDefaultAsync(u => u.Email == email && u.Realms.Any(r => r.RealmsName == realm), cancellationToken);
+        
         return result;
     }
 

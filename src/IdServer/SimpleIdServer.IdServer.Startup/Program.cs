@@ -1,6 +1,11 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
+
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -18,11 +23,20 @@ webApplicationBuilder.Configuration
 var identityServerConfiguration = webApplicationBuilder.Configuration.Get<IdentityServerConfiguration>();
 SidServerSetup.ConfigureIdServer(webApplicationBuilder, identityServerConfiguration);
 
+
 var app = webApplicationBuilder.Build();
+app.UseForwardedHeaders(); // use the DI-configured options
+app.UseCookiePolicy(new CookiePolicyOptions
+{
+    MinimumSameSitePolicy = SameSiteMode.None,
+    Secure = CookieSecurePolicy.Always
+});
+
 app.Services.SeedData();
 var hostedServices = app.Services.GetServices<IHostedService>();
 app.UseCors("AllowAll");
 app.UseSid()
     .UseSidSwagger()
     .UseSidSwaggerUi();
+
 app.Run();

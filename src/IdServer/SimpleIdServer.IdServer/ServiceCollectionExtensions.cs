@@ -74,6 +74,9 @@ using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Constants = SimpleIdServer.IdServer.Constants;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -90,6 +93,7 @@ public static class ServiceCollectionExtensions
     public static IdServerBuilder AddSidIdentityServer
     (
         this WebApplicationBuilder app,
+        OpenIdConnectOptions entraOptions = null,
         Action<IdServerHostOptions>? callback = null,
         bool skipMasstransitRegistration = false
     )
@@ -120,7 +124,7 @@ public static class ServiceCollectionExtensions
         ConfigureConsoleNotification(services);
         services.AddHttpContextAccessor();
         var sidAuthCookie = new SidAuthCookie();
-        var authBuilder = ConfigureAuth(services, sidAuthCookie);
+        var authBuilder = ConfigureAuth(services, sidAuthCookie, entraOptions);
         var result = new IdServerBuilder(app, services, authBuilder, formBuilder, dataProtectionBuilder, mvcBuilder, autoConfig, sidAuthCookie, sidHangfire);
         if(!skipMasstransitRegistration)
         {
@@ -227,7 +231,7 @@ public static class ServiceCollectionExtensions
         });
     }
 
-    private static AuthenticationBuilder ConfigureAuth(IServiceCollection services, SidAuthCookie sidAuthCookie)
+    private static AuthenticationBuilder ConfigureAuth(IServiceCollection services, SidAuthCookie sidAuthCookie, OpenIdConnectOptions entra)
     {
         services.AddSingleton<IAuthenticationSchemeProvider, DynamicAuthenticationSchemeProvider>();
         services.AddSingleton(x => x.GetService<IAuthenticationSchemeProvider>() as ISIDAuthenticationSchemeProvider);
@@ -283,7 +287,43 @@ public static class ServiceCollectionExtensions
                     return Task.CompletedTask;
                 };
             })
-            .AddCookie(SimpleIdServer.IdServer.Constants.DefaultExternalCookieAuthenticationScheme);
+            .AddCookie(SimpleIdServer.IdServer.Constants.DefaultExternalCookieAuthenticationScheme, o =>
+            {
+                o.Cookie.SameSite = SameSiteMode.None;
+                o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            })
+            .AddOpenIdConnect("EntraId", options =>
+            {
+                //if (entra is null) throw new InvalidOperationException("Missing EntraId:EntraOptionsLite config.");
+                options.SignInScheme = SimpleIdServer.IdServer.Constants.DefaultExternalCookieAuthenticationScheme;
+
+                options.Authority = entra.Authority;
+                options.ClientId = entra.ClientId;
+                options.ClientSecret = entra.ClientSecret;
+                options.CallbackPath = entra.CallbackPath;
+                options.ResponseType = entra.ResponseType;
+                options.SaveTokens = entra.SaveTokens;
+                options.GetClaimsFromUserInfoEndpoint = entra.GetClaimsFromUserInfoEndpoint;
+                options.TokenValidationParameters = entra.TokenValidationParameters;
+
+                options.Scope.Clear();
+                foreach (var s in entra.Scope)
+                    options.Scope.Add(s);
+
+                // keep your nonce/correlation cookie hardening
+                options.NonceCookie ??= new CookieBuilder();
+                options.CorrelationCookie ??= new CookieBuilder();
+
+                options.NonceCookie.SameSite = SameSiteMode.None;
+                options.CorrelationCookie.SameSite = SameSiteMode.None;
+                options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.NonceCookie.HttpOnly = true;
+                options.CorrelationCookie.HttpOnly = true;
+                options.NonceCookie.IsEssential = true;
+                options.CorrelationCookie.IsEssential = true;
+            });
+
         return authBuilder;
 
         string GetTlsTokenBinding(CookieSigningInContext context)

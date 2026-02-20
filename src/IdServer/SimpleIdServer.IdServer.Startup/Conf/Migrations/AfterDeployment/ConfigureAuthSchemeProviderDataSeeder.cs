@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 
 namespace SimpleIdServer.IdServer.Startup.Conf.Migrations.AfterDeployment;
 
@@ -69,14 +70,17 @@ public class ConfigureAuthSchemeProviderDataSeeder : BaseAfterDeploymentDataSeed
     {
        AuthenticationSchemeProviderBuilder.Create(Facebook, "Facebook", "Facebook", "Facebook").Build(),
        AuthenticationSchemeProviderBuilder.Create(Google, "Google", "Google", "Google").Build(),
+       AuthenticationSchemeProviderBuilder.Create(EntraId, "EntraId", "EntraId", "EntraId").Build(),
     };
 
     private static List<AuthenticationSchemeProviderDefinition> AllAuthSchemeProviderDefinitions => new List<AuthenticationSchemeProviderDefinition>
     {
         Facebook,
-        Google
+        Google,
+        EntraId
     };
 
     private static AuthenticationSchemeProviderDefinition Facebook = AuthenticationSchemeProviderDefinitionBuilder.Create("facebook", "Facebook", typeof(FacebookHandler), typeof(FacebookOptionsLite)).Build();
     private static AuthenticationSchemeProviderDefinition Google = AuthenticationSchemeProviderDefinitionBuilder.Create("google", "Google", typeof(GoogleHandler), typeof(GoogleOptionsLite)).Build();
+    private static AuthenticationSchemeProviderDefinition EntraId = AuthenticationSchemeProviderDefinitionBuilder.Create("entraid", "EntraId", typeof(OpenIdConnectHandler), typeof(EntraOptionsLite)).Build();
 }

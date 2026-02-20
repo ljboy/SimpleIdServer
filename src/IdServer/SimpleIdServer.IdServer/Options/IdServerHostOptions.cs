@@ -172,6 +172,8 @@ public class IdServerHostOptions
 
     public IEnumerable<T> GetObjectArrayParameter<T>(string name) => JsonSerializer.Deserialize<IEnumerable<T>>(Parameters[name]);
 
+    public bool UseEmailForUserMatching = true;
+
     public string GetSessionCookieName(string realm, string userName)
     {
         userName = userName.SanitizeNameIdentifier();

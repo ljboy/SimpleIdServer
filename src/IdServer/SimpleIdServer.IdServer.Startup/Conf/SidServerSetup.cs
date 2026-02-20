@@ -31,6 +31,8 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography.X509Certificates;
 using System.Transactions;
+using Microsoft.AspNetCore.HttpOverrides;
+using SimpleIdServer.IdServer.Startup.Converters;
 
 namespace SimpleIdServer.IdServer.Startup.Conf;
 
@@ -39,14 +41,33 @@ public class SidServerSetup
     public static void ConfigureIdServer(WebApplicationBuilder webApplicationBuilder, IdentityServerConfiguration configuration)
     {
         webApplicationBuilder.Services.AddSingleton(configuration);
+        webApplicationBuilder.Services.Configure<ForwardedHeadersOptions>(o =>
+        {
+            o.ForwardedHeaders =
+                ForwardedHeaders.XForwardedFor |
+                ForwardedHeaders.XForwardedProto |
+                ForwardedHeaders.XForwardedHost;
+
+            o.KnownNetworks.Clear();
+            o.KnownProxies.Clear();
+
+            // For dev behind dynamic docker networks:
+            o.ForwardLimit = null;
+        });
         var section = webApplicationBuilder.Configuration.GetSection(nameof(ScimClientOptions));
         var conf = section.Get<ScimClientOptions>();
         var openTelemetrySection = webApplicationBuilder.Configuration.GetSection(nameof(OpenTelemetryOptions));
         var openTelemetryOptions = openTelemetrySection.Get<OpenTelemetryOptions>();
-        var idServerBuilder = webApplicationBuilder.AddSidIdentityServer(c =>
+        
+        var entraOptions = webApplicationBuilder.Configuration
+            .GetSection("EntraId:EntraOptionsLite")
+            .Get<EntraOptionsLite>();
+        var converted = entraOptions.Convert();
+        var idServerBuilder = webApplicationBuilder.AddSidIdentityServer(converted, c =>
             {
                 c.ForceHttpsEnabled = configuration.ForceHttps;
                 c.Authority = configuration.Authority;
+                c.IsEmailUsedDuringAuthentication = true;
                 c.ScimClientOptions = conf;
                 if (!string.IsNullOrWhiteSpace(configuration.SessionCookieNamePrefix))
                 {
@@ -91,6 +112,9 @@ public class SidServerSetup
             .AddLdapProvisioning()
             .AddFcmNotification()
             .AddGotifyNotification()
+            .AddInMemoryAuthenticationSchemes(
+                ExternalAuthSchemeRegistry.Providers,
+                ExternalAuthSchemeRegistry.Definitions)
             .EnableV2Recaptcha(c =>
             {
                 ConfigureV2ReCaptcha(webApplicationBuilder, c);

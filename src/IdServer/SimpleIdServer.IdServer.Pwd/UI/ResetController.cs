@@ -119,7 +119,7 @@ public class ResetController : BaseController
         var result = await BuildWorkflowViewModel(prefix, vm, cancellationToken);
         result.SetInput(viewModel);
         result.CurrentStepId = _workflowLinkHelper.ResolveNextStep(null, result.Workflow, vm.CurrentLink);
-        return View(result);
+        return View(result as SidWorkflowViewModel);
     }
 
     [HttpPost]
@@ -136,7 +136,7 @@ public class ResetController : BaseController
         if(validationResult.Any())
         {
             result.SetErrorMessages(validationResult);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         // 2. Check the user exists.
@@ -144,7 +144,7 @@ public class ResetController : BaseController
         if(user == null)
         {
             result.SetErrorMessage(AuthFormErrorMessages.UserIsUnknown);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         // 3. Check the destination.
@@ -155,13 +155,13 @@ public class ResetController : BaseController
         if(string.IsNullOrWhiteSpace(destination))
         {
             result.SetErrorMessage(AuthFormErrorMessages.MissingDestination);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         if(viewModel.Value != destination)
         {
             result.SetErrorMessage(AuthFormErrorMessages.InvalidDestination);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         // 4. Send the OTP code.
@@ -186,11 +186,11 @@ public class ResetController : BaseController
         {
             _logger.LogError(ex.ToString());
             result.SetErrorMessage(AuthFormErrorMessages.CannotSendOtpCode);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
 
         result.SetSuccessMessage(AuthFormSuccessMessages.OtpCodeIsSent);
-        return View(result);
+        return View(result as SidWorkflowViewModel);
 
         async Task<User> GetUser()
         {
@@ -232,7 +232,7 @@ public class ResetController : BaseController
         var workflow = await _workflowStore.GetByName(prefix, StandardPwdAuthWorkflows.DefaultConfirmResetPwdWorkflow.Name, cancellationToken);
         var result = await BuildWorkflowViewModel(prefix, workflow, cancellationToken);
         result.SetInput(viewModel);
-        return View(result);
+        return View(result as SidWorkflowViewModel);
     }
 
     [HttpPost]
@@ -248,7 +248,7 @@ public class ResetController : BaseController
             {
                 result.SetErrorMessages(errors);
                 result.SetInput(viewModel);
-                return View(result);
+                return View(result as SidWorkflowViewModel);
             }
 
             var notificationMode = GetOptions().NotificationMode;
@@ -258,7 +258,7 @@ public class ResetController : BaseController
             {
                 result.SetErrorMessage(AuthFormErrorMessages.OtpCodeIsInvalid);
                 result.SetInput(viewModel);
-                return View(result);
+                return View(result as SidWorkflowViewModel);
             }
 
             var user = await _authenticationHelper.GetUserByLogin(resetPasswordLink.Login, prefix, cancellationToken);
@@ -280,7 +280,7 @@ public class ResetController : BaseController
             {
                 result.SetErrorMessages(passwordValidationResult.Select(p => p.code).ToList());
                 result.SetInput(viewModel);
-                return View(result);
+                return View(result as SidWorkflowViewModel);
             }
 
             credential.Value = PasswordHelper.ComputerHash(credential, viewModel.Password);
@@ -289,7 +289,7 @@ public class ResetController : BaseController
             viewModel.IsPasswordUpdated = true;
             result.SetInput(viewModel);
             result.SetSuccessMessage(AuthFormSuccessMessages.PasswordIsUpdated);
-            return View(result);
+            return View(result as SidWorkflowViewModel);
         }
     }
 
