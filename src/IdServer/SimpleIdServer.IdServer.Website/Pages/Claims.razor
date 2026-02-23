@@ -1,8 +1,12 @@
 ﻿@page "/claims"
+@inject IRealmStore RealmStore
 
 @using System.Security.Claims
+@using SimpleIdServer.IdServer.Helpers
 
 <h3>Claims</h3>
+
+<p><strong>Current realm:</strong> @RealmStore.Realm</p>
 
 @if(claims != null)
 {
@@ -14,7 +18,7 @@
 
 @code {
     @inject AuthenticationStateProvider GetAuthenticationStateAsync
-    IEnumerable<Claim> claims;
+        IEnumerable<Claim> claims;
 
     protected override void OnAfterRender(bool firstRender)
     {
