@@ -31,6 +31,11 @@ public class IdentityServerAdminConfiguration
         get; set;
     }
 
+    public string IdserverInternalUrl
+    {
+        get; set;
+    }
+
     public string ClientId
     {
         get; set;

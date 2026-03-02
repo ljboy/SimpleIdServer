@@ -118,4 +118,13 @@ public class IdserverAdminBuilder
         _adminAuthz.RequiredRoles = roles;
         return this;
     }
+
+    public IdserverAdminBuilder UseInternalUrl(string internalIssuer)
+    {
+        _services.Configure<IdServerWebsiteOptions>(o =>
+        {
+            o.InternalIssuer = internalIssuer;
+        });
+        return this;
+    }
 }

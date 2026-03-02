@@ -9,7 +9,13 @@ public class IdServerWebsiteOptions
     public string ScimUrl { get; set; } = "https://localhost:5003";
     public IdServerWebsiteFeatures Features { get; set; } = new IdServerWebsiteFeatures();
     internal bool IsReamEnabled { get; set; } = false;
-    internal string Issuer { get; set; } = "https://localhost:5001";
+    internal string InternalIssuer { get; set; }
+    private string _issuer = "https://localhost:5001";
+    internal string Issuer
+    {
+        get => InternalIssuer ?? _issuer;
+        set => _issuer = value;
+    }
     internal bool ForceHttps { get; set; } = false;
     internal string ClientId { get; set; }
     internal string ClientSecret { get; set; }

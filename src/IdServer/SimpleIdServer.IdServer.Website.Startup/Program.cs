@@ -50,6 +50,11 @@ if (idserverAdminConfiguration.ForceHttps)
     adminBuilder.ForceHttps();
 }
 
+if (!string.IsNullOrWhiteSpace(idserverAdminConfiguration.IdserverInternalUrl))
+{
+    adminBuilder.UseInternalUrl(idserverAdminConfiguration.IdserverInternalUrl);
+}
+
 adminBuilder.UpdateOpenid(idserverAdminConfiguration.ClientId, idserverAdminConfiguration.ClientSecret, idserverAdminConfiguration.Scopes, idserverAdminConfiguration.IgnoreCertificateError);
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
