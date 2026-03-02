@@ -50,4 +50,9 @@ public class IdentityServerConfiguration
     {
         get; set;
     }
+
+    public bool RemoveRoleClientIdPrefix
+    {
+        get; set;
+    }
 }
