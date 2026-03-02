@@ -173,6 +173,10 @@ public class IdServerHostOptions
     public IEnumerable<T> GetObjectArrayParameter<T>(string name) => JsonSerializer.Deserialize<IEnumerable<T>>(Parameters[name]);
 
     public bool UseEmailForUserMatching = true;
+    /// <summary>
+    /// If true, the client ID prefix (e.g. "myapp/") is stripped from role names before they are added to the token.
+    /// </summary>
+    public bool RemoveRoleClientIdPrefix { get; set; } = false;
 
     public string GetSessionCookieName(string realm, string userName)
     {
