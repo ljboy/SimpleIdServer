@@ -174,9 +174,10 @@ public class IdServerHostOptions
 
     public bool UseEmailForUserMatching = true;
     /// <summary>
-    /// If true, the client ID prefix (e.g. "myapp/") is stripped from role names before they are added to the token.
+    /// Comma-separated list of scope names for which the client ID prefix will be stripped before adding to the token.
+    /// E.g. "myapp/admin,myapp/viewer" turns "myapp/admin" into "admin" in the token.
     /// </summary>
-    public bool RemoveRoleClientIdPrefix { get; set; } = false;
+    public string RemoveRoleClientIdPrefixForScopesCsv { get; set; } = null;
 
     public string GetSessionCookieName(string realm, string userName)
     {

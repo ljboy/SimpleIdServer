@@ -51,8 +51,5 @@ public class IdentityServerConfiguration
         get; set;
     }
 
-    public bool RemoveRoleClientIdPrefix
-    {
-        get; set;
-    }
+    public string RemoveRoleClientIdPrefixForScopesCsv { get; set; }
 }

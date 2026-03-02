@@ -69,7 +69,7 @@ public class SidServerSetup
                 c.Authority = configuration.Authority;
                 c.IsEmailUsedDuringAuthentication = true;
                 c.ScimClientOptions = conf;
-                c.RemoveRoleClientIdPrefix = configuration.RemoveRoleClientIdPrefix;
+                c.RemoveRoleClientIdPrefixForScopesCsv = configuration.RemoveRoleClientIdPrefixForScopesCsv;
                 if (!string.IsNullOrWhiteSpace(configuration.SessionCookieNamePrefix))
                 {
                     c.SessionCookieName = configuration.SessionCookieNamePrefix;

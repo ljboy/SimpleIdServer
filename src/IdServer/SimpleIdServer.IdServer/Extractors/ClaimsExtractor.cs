@@ -49,8 +49,11 @@ namespace SimpleIdServer.IdServer.Extractors
             {
                 var grpPathLst = newContext.User.Groups.SelectMany(g => g.Group.ResolveAllPath()).Distinct().ToList();
                 var allGroups = await _groupRepository.GetAllByStrictFullPath(context.Realm, grpPathLst, CancellationToken.None);
+                var scopesWithStrippedPrefix = _options.RemoveRoleClientIdPrefixForScopesCsv?
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    ?? Array.Empty<string>();
                 var roles = allGroups.SelectMany(g => g.Roles).Where(r => r.Realms.Any(re => re.Name == context.Realm))
-                    .Select(r => _options.RemoveRoleClientIdPrefix && r.Name.Contains('/')
+                    .Select(r => scopesWithStrippedPrefix.Contains(r.Name) && r.Name.Contains('/')
                         ? r.Name[(r.Name.IndexOf('/') + 1)..]
                         : r.Name)
                     .Distinct();
